@@ -8,6 +8,29 @@
 </head>
 <body>
 
+  <div id="landingScreen" class="landing-screen">
+  <div class="landing-header">
+    <div class="landing-logo">🎧</div>
+    <div>
+      <div class="landing-title">Reporte de Conexiones y Gestiones</div>
+      <div class="landing-subtitle">Retención universitaria · Call Center</div>
+    </div>
+  </div>
+  <div class="landing-card">
+    <div class="dropzone" id="dropzone">
+      <div class="dropzone-icon">📁</div>
+      <div class="dropzone-title">Sube el reporte del mes</div>
+      <div class="dropzone-sub">Archivo .xlsx o .xlsm — con la hoja "BDD Estados"</div>
+      <div class="dropzone-sub" style="margin-top:4px;">o <span class="dropzone-link" id="dropzoneBrowse">elige tu archivo</span></div>
+      <input type="file" id="landingFileInput" accept=".xlsx,.xlsm" style="display:none;">
+    </div>
+    <div id="landingStatus"></div>
+    <div class="landing-demo-link">¿Solo quieres ver cómo funciona? <span id="useDemoData">Usar datos de ejemplo (junio 2026)</span></div>
+  </div>
+</div>
+
+<div id="dashboardApp" style="display:none;">
+  
 <aside class="sidebar">
   <div class="logo">
     <div class="logo-icon">🎧</div>
@@ -224,6 +247,9 @@
   </div>
 
 </main>
+</main>
+
+</div>
 
 <script src="data/records.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
