@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reporte de Conexiones y Gestiones · Call Center</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-icon">🎧</div>
+    <div class="logo-text">
+      <div class="t1">STUDENTS OPS</div>
+      <div class="t2">CALL CENTER</div>
+    </div>
+  </div>
+  <ul class="nav">
+    <li><a href="#resumen" class="active"><span class="dot"></span>Resumen Ejecutivo</a></li>
+    <li><a href="#tendencia"><span class="dot"></span>Tendencia Diaria</a></li>
+    <li><a href="#alianzas"><span class="dot"></span>Desempeño por Alianza</a></li>
+    <li><a href="#equipos"><span class="dot"></span>Desempeño por Equipo</a></li>
+    <li><a href="#agentes"><span class="dot"></span>Top Agentes</a></li>
+    <li><a href="#puntualidad"><span class="dot"></span>Conexión y Puntualidad</a></li>
+    <li><a href="#asistente"><span class="dot"></span>Asistente</a></li>
+    <li><a href="#detalle"><span class="dot"></span>Detalle de Gestiones</a></li>
+  </ul>
+  <div class="sidebar-footer">Fuente: BDD Estados — Genesys<br>Junio 2026 · Actualizado 15/07/2026</div>
+</aside>
+
+<main class="main">
+
+  <div class="topbar">
+    <div>
+      <h1>Reporte Detallado de Conexiones y Gestiones</h1>
+      <h2>Operación de Retención · Call Center</h2>
+      <div class="period" id="periodLabel">Período: —</div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="btnUpload">📤 Cargar Excel de otro mes</button>
+      <input type="file" id="fileUpload" accept=".xlsx,.xlsm" style="display:none;">
+      <button class="btn" id="btnReset">↺ Limpiar filtros</button>
+      <button class="btn" id="btnExport">⬇ Exportar CSV (detalle filtrado)</button>
+    </div>
+  </div>
+
+  <div id="uploadStatus"></div>
+
+  <div class="filters">
+    <div class="field">
+      <label>Alianza</label>
+      <select id="fAlianza"><option value="">Todas</option></select>
+    </div>
+    <div class="field">
+      <label>Equipo / Coach</label>
+      <select id="fCoach"><option value="">Todos</option></select>
+    </div>
+    <div class="field">
+      <label>Fecha desde</label>
+      <input type="date" id="fDesde">
+    </div>
+    <div class="field">
+      <label>Fecha hasta</label>
+      <input type="date" id="fHasta">
+    </div>
+    <div class="field grow">
+      <label>Buscar agente</label>
+      <input type="text" id="fAgente" placeholder="Nombre del agente...">
+    </div>
+  </div>
+
+  <section id="resumen" class="section-anchor">
+  <div class="kpis" id="kpiRow"></div>
+  </section>
+
+  <div class="grid2" id="tendencia">
+    <div class="panel">
+      <h3>Tendencia diaria — Gestión total y Contactabilidad (%)</h3>
+      <div class="chart-box" id="chartTrend"></div>
+    </div>
+    <div class="panel">
+      <h3>Distribución de gestiones por canal</h3>
+      <div class="chart-box" id="chartChannel"></div>
+    </div>
+  </div>
+
+  <div class="grid2b">
+    <div class="panel">
+      <h3>Adherencia diaria (%)</h3>
+      <div class="chart-box" id="chartAdh"></div>
+    </div>
+    <div class="panel">
+      <h3>Insights clave</h3>
+      <ul class="insight-list" id="insightList"></ul>
+    </div>
+  </div>
+
+  <div class="grid2b" id="alianzas">
+    <div class="panel">
+      <h3>Desempeño por Alianza</h3>
+      <div style="overflow-x:auto;">
+      <table class="small-table" id="tblAlianza">
+        <thead><tr>
+          <th data-k="alianza">Alianza</th><th data-k="agentes">Agentes</th>
+          <th data-k="llamGest">Llamadas</th><th data-k="msgGest">Mensajes</th>
+          <th data-k="totGest">Gestión Total</th><th data-k="contact">Contactabilidad</th>
+          <th data-k="adh">Adherencia</th>
+        </tr></thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+      </div>
+    </div>
+    <div class="panel" id="equipos">
+      <h3>Desempeño por Equipo / Coach</h3>
+      <div style="overflow-x:auto;">
+      <table class="small-table" id="tblCoach">
+        <thead><tr>
+          <th data-k="coach">Coach</th><th data-k="agentes">Agentes</th>
+          <th data-k="totGest">Gestión Total</th><th data-k="contact">Contactabilidad</th>
+          <th data-k="adh">Adherencia</th><th data-k="conex">Horas Conexión</th>
+        </tr></thead>
+        <tbody></tbody>
+        <tfoot></tfoot>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="agentes" style="margin-bottom:16px;">
+    <h3>Top 10 Agentes por Gestión Total <span>(dentro del período/filtros seleccionados)</span></h3>
+    <div class="chart-box" id="chartTopAgentes"></div>
+    <p id="agenteSinIdNote" style="font-size:11px;color:var(--muted);margin-top:10px;"></p>
+  </div>
+
+  <section id="puntualidad" class="section-anchor">
+  <div class="kpis" id="kpiPuntualidad" style="grid-template-columns:repeat(5,1fr);margin-bottom:16px;"></div>
+
+  <div class="grid2b">
+    <div class="panel">
+      <h3>Distribución de Puntualidad de Conexión</h3>
+      <div class="chart-box" id="chartPuntualidad"></div>
+    </div>
+    <div class="panel">
+      <h3>Top 10 Agentes con más Retardos <span>(dentro del período/filtros seleccionados)</span></h3>
+      <div class="chart-box" id="chartRetardos"></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:16px;">
+    <h3>Detalle de Conexión por Agente y Día</h3>
+    <div style="overflow-x:auto;">
+    <table class="small-table" id="tblPuntualidad">
+      <thead><tr>
+        <th data-k="fecha">Fecha</th><th data-k="alianza">Alianza</th><th data-k="coach">Coach</th>
+        <th data-k="agente">Agente</th><th data-k="horaProg">Hora Programada</th>
+        <th data-k="horaInicio">Hora Inicio Real</th><th data-k="diffMin">Diferencia</th>
+        <th data-k="estadoConexion">Estado</th><th data-k="horasConexion">Hrs. Conexión</th>
+        <th data-k="horasProg">Hrs. Programadas</th><th data-k="pctConexion">% Conexión</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <div class="pager">
+      <div id="pagerInfoPunt"></div>
+      <div class="pages" id="pagerPagesPunt"></div>
+    </div>
+  </div>
+  </section>
+
+  <section id="asistente" class="section-anchor">
+  <div class="panel" style="margin-bottom:16px;padding:0;overflow:hidden;">
+    <div class="chat-card-header">
+      <div class="chat-bot-avatar">🤖</div>
+      <div class="chat-header-text">
+        <div class="chat-header-title">Asistente de Datos</div>
+        <div class="chat-header-sub"><span class="status-dot"></span>Activo · analiza el período/alianza/coach/agente filtrado</div>
+      </div>
+    </div>
+    <div class="note-box" style="margin:14px 18px;">
+      Este asistente <b>no es un modelo de IA conectado a internet</b>: es un motor de reglas que corre 100% en tu navegador
+      y analiza únicamente los datos ya cargados en este reporte (no envía nada a ningún servidor). Entiende preguntas sobre
+      contactabilidad, adherencia, gestiones, llamadas, mensajes, conexión y puntualidad — por alianza, coach o agente — y
+      puede generar alertas con recomendaciones basadas en umbrales.
+    </div>
+    <div id="chatWindow" class="chat-window"></div>
+    <div class="chat-suggestions" id="chatSuggestions"></div>
+    <div class="chat-input-bar">
+      <input type="text" id="chatInput" class="chat-input" placeholder="Escribe tu pregunta sobre los datos...">
+      <button class="chat-send-btn" id="chatSend" title="Enviar">➤</button>
+      <button class="chat-alert-btn" id="chatAlerts" title="Generar alertas">⚠ Alertas</button>
+    </div>
+  </div>
+  </section>
+
+  <div class="panel" id="detalle">
+    <h3>Detalle de Gestiones por Agente y Día <span id="detalleCount"></span></h3>
+    <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+      <input type="text" class="search-mini" id="detSearch" placeholder="Buscar en el detalle...">
+    </div>
+    <div style="overflow-x:auto;">
+    <table id="tblDetalle">
+      <thead><tr>
+        <th data-k="fecha">Fecha</th><th data-k="alianza">Alianza</th><th data-k="coach">Coach</th>
+        <th data-k="agente">Agente</th><th data-k="llamGest">Llam. Gest.</th><th data-k="llamCont">Llam. Cont.</th>
+        <th data-k="pctLlam">% Cont. Llam.</th><th data-k="msgGest">Msj. Gest.</th><th data-k="msgCont">Msj. Cont.</th>
+        <th data-k="totGest">Gest. Total</th><th data-k="pctTot">% Contactab.</th>
+        <th data-k="horasConexion">Hrs. Conexión</th><th data-k="pctConexion">% Conexión</th>
+        <th data-k="pctAdh">% Adherencia</th><th data-k="tmo">TMO</th><th data-k="acw">ACW</th>
+        <th data-k="horaInicio">Hora Inicio</th><th data-k="diffMin">Diferencia</th><th data-k="estadoConexion">Puntualidad</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <div class="pager">
+      <div id="pagerInfo"></div>
+      <div class="pages" id="pagerPages"></div>
+    </div>
+  </div>
+
+  <div class="note-box">
+    <b>Notas sobre esta fuente de datos:</b> el reporte se construyó a partir de la hoja <b>"BDD Estados"</b> del archivo <b>Junio_2.xlsm</b> (exportación Genesys, junio 2026), a nivel de agente/día. Los canales disponibles en la fuente son <b>llamadas de voz</b> y <b>mensajes de WhatsApp</b> — el archivo no contiene registros de SMS ni Email, por lo que no se incluyen en este reporte. Tampoco existen en la fuente campos de motivo de contacto, disposición o resultado (retenido/no retenido) a nivel de estudiante, por lo que esas secciones del ejemplo original no se replican aquí; en su lugar se muestran los indicadores operativos reales disponibles: contactabilidad, adherencia, conexión, TMO y ACW. Al no contar con datos de un período anterior (mayo 2026) en este archivo, no se muestran variaciones comparativas. Adicionalmente, 24 registros agente-día (~2% del total) vienen con el agente sin identificar (<code>#N/A</code>) directamente en la fuente original — se muestran como "Agente sin identificar", se excluyen de los rankings por agente, pero sí se incluyen en los KPIs y totales generales para no subestimar el volumen real de gestión.
+  </div>
+
+</main>
+
+<script src="data/records.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="js/excel-parser.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+<script src="js/assistant.js"></script>
+</body>
+</html>
