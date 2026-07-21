@@ -39,21 +39,60 @@ let detailSearch = '';
 let fAlianza, fCoach, fDesde, fHasta, fAgente, minFecha, maxFecha;
 
 // ---------- boot ----------
-// RECORDS viene de data/records.js (cargado como <script> antes de este archivo),
-// así funciona igual abriendo el archivo con doble clic (file://) que en un
-// servidor real (GitHub Pages, Netlify, etc.) — sin depender de fetch/CORS.
-try {
-  if (typeof RECORDS === 'undefined' || !Array.isArray(RECORDS)) throw new Error('RECORDS no está definido');
-  RAW = RECORDS;
-  init();
-} catch (err) {
-  document.querySelector('.main').innerHTML =
-    `<div class="note-box" style="margin-top:40px;">
-      <b>No se pudieron cargar los datos.</b><br>
-      Verifica que <code>data/records.js</code> exista y que <code>index.html</code> lo cargue
-      antes de <code>js/app.js</code>.<br><br>
-      Detalle técnico: ${err.message}
-    </div>`;
+// La app ya no arranca sola con los datos de ejemplo: espera a que el usuario
+// suba un archivo o pulse "usar datos de ejemplo" en la pantalla de bienvenida.
+
+function showDashboard(){
+  document.getElementById('landingScreen').style.display = 'none';
+  document.getElementById('dashboardApp').style.display = '';
+}
+
+function landingShowStatus(html, type){
+  document.getElementById('landingStatus').innerHTML = `<div class="upload-banner ${type}">${html}</div>`;
+}
+
+function processLandingFile(file){
+  if(!file) return;
+  if(typeof XLSX === 'undefined'){
+    landingShowStatus('No se pudo cargar la librería de lectura de Excel (revisa tu conexión a internet) — intenta de nuevo en unos segundos.', 'error');
+    return;
+  }
+  landingShowStatus(`Procesando <b>${file.name}</b>…`, 'info');
+  const reader = new FileReader();
+  reader.onerror = () => landingShowStatus('No se pudo leer el archivo. Intenta de nuevo.', 'error');
+  reader.onload = (ev) => {
+    try {
+      const result = ExcelParser.parse(ev.target.result);
+      RAW = result.records;
+      showDashboard();
+      init();
+      if(result.warnings.length){
+        showBanner(`Archivo <b>${file.name}</b> cargado (${RAW.length.toLocaleString('es-CO')} registros) con algunos avisos:<ul>${result.warnings.map(w=>`<li>${w}</li>`).join('')}</ul>`, 'warn');
+      }
+    } catch(err){
+      landingShowStatus(`No se pudo procesar el archivo: ${err.message}`, 'error');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+document.getElementById('dropzoneBrowse').addEventListener('click', ()=> document.getElementById('landingFileInput').click());
+document.getElementById('landingFileInput').addEventListener('change', e=> processLandingFile(e.target.files[0]));
+
+const dz = document.getElementById('dropzone');
+dz.addEventListener('click', ()=> document.getElementById('landingFileInput').click());
+dz.addEventListener('dragover', e=>{ e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', ()=> dz.classList.remove('drag-over'));
+dz.addEventListener('drop', e=>{
+  e.preventDefault(); dz.classList.remove('drag-over');
+  if(e.dataTransfer.files.length) processLandingFile(e.dataTransfer.files[0]);
+});
+
+const demoLink = document.getElementById('useDemoData');
+if(typeof RECORDS !== 'undefined' && Array.isArray(RECORDS)){
+  demoLink.addEventListener('click', ()=>{ RAW = RECORDS; showDashboard(); init(); });
+} else {
+  demoLink.style.display = 'none';
 }
 
 function init(){
